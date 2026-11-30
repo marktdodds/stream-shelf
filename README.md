@@ -14,10 +14,11 @@ Open [http://localhost:8000](http://localhost:8000). You can also serve the file
 
 ## Search and playback
 
-1. To enable search, obtain your own TMDB API v3 key or API Read Access Token from your [TMDB account settings](https://www.themoviedb.org/settings/api).
-2. Open **TMDB search settings**, enter the credential, and select **Save**.
-3. Search for a title, select it, choose a provider, and press **Play**.
-4. Use the season and episode list or the previous and next buttons to navigate a series.
+1. Sign in with the configured Google account. New account registration is disabled.
+2. To enable search, obtain your own TMDB API v3 key or API Read Access Token from your [TMDB account settings](https://www.themoviedb.org/settings/api).
+3. Open **Settings**, enter the credential, and select **Save key**.
+4. Search for a title, select it, choose a provider, and press **Play**.
+5. Use the season and episode list or the previous and next buttons to navigate a series.
 
 The Home and My List views show recently opened titles. Watch history remembers the last episode opened, not the playback position. Remove a title from its detail view.
 
@@ -25,7 +26,7 @@ You can also enter a TMDB ID directly. For a TV series, enter the season and epi
 
 ## Cloud sync
 
-Open **Settings** and sign in with the configured Google account to sync watch history and the TMDB key across devices. Existing local data is merged the first time you sign in on each browser. Firestore rules restrict database access to the configured account.
+Sign in with the configured Google account to access the app and sync watch history and the TMDB key across devices. Existing local data is merged the first time you sign in on each browser. Firestore rules restrict database access to the configured account.
 
 The TMDB key is stored unencrypted in Firestore and cached in browser local storage. Anyone with access to the browser profile or scripts running on the same origin can access it. Signing out leaves the local cache on the device. Remove the key in Settings to remove it from the cloud when signed in. Changes made while signed in are queued locally and retried when the connection returns.
 

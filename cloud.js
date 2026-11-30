@@ -11,6 +11,8 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 const status = document.querySelector('#sync-status');
+const loginStatus = document.querySelector('#login-status');
+const loginButton = document.querySelector('#login-button');
 const signIn = document.querySelector('#sync-sign-in');
 const signOutButton = document.querySelector('#sync-sign-out');
 let user = null, unsubscribe = null, flushing = false, ready = false;
@@ -20,7 +22,7 @@ const writeQueue = (uid, queue) => localStorage.setItem(queueKey(uid), JSON.stri
 const itemId = item => `${item.type}_${item.id}`;
 const readHistory = () => { try { return JSON.parse(localStorage.getItem('shelf-history') || '[]'); } catch { return []; } };
 
-function setStatus(message) { status.textContent = message; }
+function setStatus(message) { status.textContent = message; loginStatus.textContent = message; }
 function localRefresh() {
   const page = location.hash.slice(1) || 'home';
   if (page === 'home' || page === 'history') window.dispatchEvent(new Event('shelf-sync'));
@@ -93,12 +95,21 @@ async function connect(account) {
   user = account; ready = false;
   signIn.hidden = !!account;
   signOutButton.hidden = !account;
-  if (!account) { setStatus('Not signed in. Data stays on this device.'); return; }
+  if (!account) {
+    document.body.classList.add('locked');
+    document.querySelector('#app').replaceChildren();
+    if (document.querySelector('#settings').open) document.querySelector('#settings').close();
+    loginButton.disabled = false;
+    setStatus('Sign in with your Google account.');
+    return;
+  }
   if (account.email !== 'marktdodds@gmail.com' || !account.emailVerified) {
     await signOut(auth);
     setStatus('Only the configured Google account can use sync.');
     return;
   }
+  document.body.classList.remove('locked');
+  window.dispatchEvent(new Event('shelf-authenticated'));
   setStatus('Connecting to your cloud library…');
   const uid = account.uid, ref = doc(db, 'users', uid);
   try {
@@ -130,7 +141,9 @@ async function connect(account) {
     setStatus('Cloud connection failed. Local data is unchanged; reopen the app to retry.');
   }
 }
-signIn.onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(error => { console.error('Google sign-in failed:', error); setStatus(`Sign-in failed: ${error.message}`); });
+const startSignIn = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(error => { console.error('Google sign-in failed:', error); setStatus(`Sign-in failed: ${error.message}`); });
+signIn.onclick = startSignIn;
+loginButton.onclick = startSignIn;
 signOutButton.onclick = () => signOut(auth).catch(error => { console.error('Sign-out failed:', error); setStatus('Could not sign out.'); });
 window.addEventListener('online', () => { if (user && !ready) connect(user); else flush(); });
-onAuthStateChanged(auth, connect, error => { console.error('Authentication failed:', error); setStatus('Cloud authentication failed.'); });
+onAuthStateChanged(auth, connect, error => { console.error('Authentication failed:', error); loginButton.disabled = false; setStatus('Cloud authentication failed.'); });

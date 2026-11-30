@@ -16,7 +16,10 @@ Open [http://localhost:8000](http://localhost:8000). You can also serve the file
 
 1. To enable search, obtain your own TMDB API v3 key or API Read Access Token from your [TMDB account settings](https://www.themoviedb.org/settings/api).
 2. Open **TMDB search settings**, enter the credential, and select **Save**.
-3. Search for a title and select a result. Choose a provider and select **Open player**.
+3. Search for a title, select it, choose a provider, and press **Play**.
+4. Use the season and episode list or the previous and next buttons to navigate a series.
+
+The Home and My List views show recently opened titles. Watch history is stored in this browser and remembers the last episode opened, not the playback position. Remove a title from its detail view.
 
 You can also enter a TMDB ID directly. For a TV series, enter the season and episode. The Blue Lock example works without a TMDB credential.
 
@@ -26,7 +29,7 @@ The selected provider supplies the embedded player. Provider availability, adver
 
 ## Development
 
-The app is in `index.html`. The page includes a Content Security Policy with a hash of its inline script. After changing the script, recalculate the hash and update the policy before testing. TMDB search and embedded playback require an internet connection.
+The app is in `index.html`, `style.css`, and `app.js`. The page uses a Content Security Policy that allows scripts and styles from the same origin. TMDB search and embedded playback require an internet connection.
 
 ## License
 
